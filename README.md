@@ -4,9 +4,11 @@
 
 <!-- coolcode:guide -->
 Wage Window includes every occupation-region row in the ESDC Job Bank wage download, including unavailable estimates. Search by English/French occupation title or NOC code, compare any two regions, inspect low/median/high wages and their own reference periods, or compare a gross offer using your paid hours and weeks. Annual source wages remain annual; missing values stay missing. Optional private comparisons preserve the selected edition and assumptions, survive refreshes and export/import as JSON; current comparisons also export CSV. The official release is checked weekly; failed downloads retain the previous good edition with its original successful check date.
-[Wage guides for provinces and territories](https://coolcode.ca/wagewindow/places/) show selected local and national medians with each row’s reference period. An example translates $30/hour from a year earlier into the latest CPI month. For territories the CPI applies to the named capital only. Each occupation opens directly in the calculator with the same geography, and the inflation example links to its exact months.
+Wage guides for provinces and territories show selected local and national medians with each row’s reference period. An example translates $30/hour from a year earlier into the latest CPI month. For territories the CPI applies to the named capital only. Each occupation opens directly in the calculator with the same geography, and the inflation example links to its exact months.
 The raise calculator compares your old and current hourly-equivalent pay with all-items CPI for the exact selected province and months. Separate hours and weeks prevent a longer work week from masquerading as a raise.
 <!-- /coolcode:guide -->
+
+[Browse provincial and territorial wage guides](https://coolcode.ca/wagewindow/places/).
 
 ## Source and coverage
 
