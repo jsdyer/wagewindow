@@ -19,5 +19,9 @@
     "mode": "snapshot",
     "detail": "ESDC Job Bank wage benchmarks and Statistics Canada monthly provincial CPI support private pay comparisons.",
     "cadence": "Weekly"
+  },
+  "result_directory": {
+    "path": "places/",
+    "title": "Wages and purchasing power by province and territory"
   }
 }

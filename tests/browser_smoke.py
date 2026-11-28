@@ -72,6 +72,20 @@ def main():
     assert case_page.locator('link[rel="canonical"]').get_attribute('href') == 'https://coolcode.ca/wagewindow/nurse-wages-halifax-lower-mainland.html'
     assert case_page.locator('h1').inner_text() in case_page.title()
     assert case_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    case_page.goto(f'http://127.0.0.1:{server.server_port}/wagewindow/places/')
+    case_page.get_by_role('link', name='Ontario', exact=True).click()
+    assert case_page.locator('link[rel="canonical"]').get_attribute('href').endswith('/wagewindow/places/ontario/')
+    assert case_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    case_page.get_by_role('link', name='Registered nurses and registered psychiatric nurses', exact=True).click()
+    case_page.wait_for_function("() => document.querySelector('#region-a').value==='ER35' && document.querySelector('#occupation').value==='31301' && document.querySelector('#wages tr')")
+    assert case_page.locator('#region-b').input_value() == 'ER00'
+    assert case_page.locator('#cpi-geo').input_value() == 'Ontario'
+    case_page.goto(f'http://127.0.0.1:{server.server_port}/wagewindow/places/nunavut/')
+    assert 'Iqaluit only' in case_page.locator('main').inner_text()
+    case_page.get_by_role('link', name='Compare your own raise for these months').click()
+    case_page.wait_for_function("() => document.querySelector('#cpi-to').value && document.querySelector('#cpi-geo').value==='Iqaluit, Nunavut'")
+    assert case_page.locator('#cpi-from').input_value() == case_page.evaluate("new URLSearchParams(location.search).get('from')")
+    assert case_page.locator('#cpi-to').input_value() == case_page.evaluate("new URLSearchParams(location.search).get('to')")
     browser.close()
    print('Browser checks passed: subpath, source data, calculations, safe saved plans, reload, JSON export/import and mobile layout')
   finally:server.shutdown()

@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Wage Window includes every occupation-region row in the ESDC Job Bank wage download, including unavailable estimates. Search by English/French occupation title or NOC code, compare any two regions, inspect low/median/high wages and their own reference periods, or compare a gross offer using your paid hours and weeks. Annual source wages remain annual; missing values stay missing. Optional private comparisons preserve the selected edition and assumptions, survive refreshes and export/import as JSON; current comparisons also export CSV. The official release is checked weekly; failed downloads retain the previous good edition with its original successful check date.
+[Wage guides for provinces and territories](https://coolcode.ca/wagewindow/places/) show selected local and national medians with each row’s reference period. An example translates $30/hour from a year earlier into the latest CPI month. For territories the CPI applies to the named capital only. Each occupation opens directly in the calculator with the same geography, and the inflation example links to its exact months.
 The raise calculator compares your old and current hourly-equivalent pay with all-items CPI for the exact selected province and months. Separate hours and weeks prevent a longer work week from masquerading as a raise.
 <!-- /coolcode:guide -->
 
@@ -26,6 +27,8 @@ Offer, hours, queries and imported files stay in this browser. Public JSON is lo
 ## Expand or customize
 
 1. Edit `web/config.json` for default NOC/regions, hours/week, weeks/year, saved-plan limit (up to 100) and stale-check days. Defaults do not cap coverage: all option counts derive from the source. Search accepts any published English/French title or NOC code.
+The province/territory guide directory and tool sitemap rebuild from the same downloaded snapshots on every build. Change `guide_occupations` in `web/config.json` to feature other published NOC codes. Missing medians stay labelled. The pay needed to maintain purchasing power is $30 × end CPI / start CPI. The example appears only when the same calendar month a year earlier has a CPI observation.
+
 2. Edit `config/sources.json` to adjust official metadata URL, download/timeout/row limits. Upstream column changes require parser/fixture review in `scripts/refresh.py`; new occupations or regions under the same schema require no UI code change.
 3. Run `python3 scripts/refresh.py`. It selects the latest official annual CSV, validates the full download and stages all shards before publication. Failures preserve shards and `checked_at`, with separate `last_attempt_at`, `status: retained` and error class. Never use attempt time as proof of freshness. Explicit offline fixture options are `--fixture` and `--metadata-fixture`.
 4. Run checks below, commit source/config/data to `main`, and inspect Pages plus live `/data/index.json`. Current public shards are deployed; old user exports remain readable without depending on current coverage. Catalogue/coverage changes follow the [CoolCode lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md).

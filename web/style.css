@@ -8,3 +8,14 @@
 .task-links a { color: inherit; text-decoration: underline; text-underline-offset: .18em; font: inherit; }
 .task-links a:first-child { font-weight: bold; }
 h1 { overflow-wrap: anywhere; }
+
+.place-guide { max-width: 68rem; }
+.place-guide .table-wrap table { min-width: 0; width: 100%; }
+.place-guide h1 { font-size: clamp(2.25rem, 6vw, 4.75rem); }
+.place-guide th, .place-guide td { text-align: left; white-space: normal; }
+.place-guide table small { display: block; }
+.place-list { padding-left: 1.2rem; columns: 2 16rem; }
+.place-list li { break-inside: avoid; padding: .3rem .2rem; }
+@media (max-width: 540px) {
+  .place-guide th, .place-guide td { padding: .55rem .35rem; overflow-wrap: anywhere; }
+}

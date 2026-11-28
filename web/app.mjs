@@ -2,6 +2,7 @@ import {money,decode,convert,compare,occupations,validateExport,csvCell} from '.
 const $=id=>document.getElementById(id),key='coolcode:wagewindow:plans';
 const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e;};
 let index,config,rows={},plans=[],cache=new Map(),sequence=0,ready=false;
+const query = new URLSearchParams(location.search);
 const regionName=id=>{const r=index.regions[id];return r?`${r.name} · ${r.province}`:id;};
 const val=n=>n===null?'Not published':money(n);
 const unit=e=>e.annual?'year':'hour';
@@ -23,6 +24,12 @@ $('import').onchange=async()=>{try{const f=$('import').files[0];if(!f)return;if(
 $('clear').onclick=()=>{plans=[];persist();saved();$('status').textContent='Saved comparisons cleared.';};
 $('search').addEventListener('input',renderOccupations);$('occupation').addEventListener('change',loadOccupation);for(const id of ['region-a','region-b'])$(id).addEventListener('change',render);for(const id of ['offer','offer-unit','hours','weeks'])$(id).addEventListener('input',offer);$('region-filter').addEventListener('input',table);
 try{[index,config]=await Promise.all([fetch('./data/index.json').then(r=>{if(!r.ok)throw new Error('Wage directory is unavailable.');return r.json();}),fetch('./config.json').then(r=>r.json())]);$('edition').textContent=`${index.edition} release · checked ${new Date(index.checked_at).toLocaleString()}`;if(index.status!=='ok'||(Date.now()-Date.parse(index.checked_at))/86400000>config.stale_days)$('edition').append(el('strong',' · Older capture: verify the official dataset.'));$('dataset').href=index.dataset_url;$('download-source').href=index.source_url;for(const id of ['region-a','region-b']){for(const [rid]of Object.entries(index.regions)){const o=el('option',regionName(rid));o.value=rid;$(id).append(o);}}const regions = document.body.dataset.useCase === 'nurse-wages-halifax-lower-mainland' ? ['ER1250','ER5920'] : config.default_regions;
-$('region-a').value=regions[0];$('region-b').value=regions[1];$('hours').value=config.hours_per_week;$('weeks').value=config.weeks_per_year;try{const raw=localStorage.getItem(key);if(raw)plans=validateExport(JSON.parse(raw));}catch{$('status').textContent='Saved comparisons could not be read; public data remains available.';}for(const [noc,x]of occupations(index,'')){const o=el('option',`${x.name} · ${noc}`);o.value=noc;$('occupation').append(o);}const initialNoc = document.body.dataset.useCase === 'nurse-wages-halifax-lower-mainland' ? '31301' : config.default_noc;
+for (const [i, key] of ['region', 'other'].entries()) {
+  const value = query.get(key);
+  $(i === 0 ? 'region-a' : 'region-b').value = Object.hasOwn(index.regions, value) ? value : regions[i];
+}
+$('hours').value=config.hours_per_week;$('weeks').value=config.weeks_per_year;try{const raw=localStorage.getItem(key);if(raw)plans=validateExport(JSON.parse(raw));}catch{$('status').textContent='Saved comparisons could not be read; public data remains available.';}for(const [noc,x]of occupations(index,'')){const o=el('option',`${x.name} · ${noc}`);o.value=noc;$('occupation').append(o);}const initialNoc = document.body.dataset.useCase === 'nurse-wages-halifax-lower-mainland' ? '31301' : config.default_noc;
 if (!index.occupations[initialNoc] && document.body.dataset.useCase) throw new Error('Nursing occupation missing from this edition.');
-$('occupation').value=index.occupations[initialNoc]?initialNoc:Object.keys(index.occupations)[0];$('occupation-count').textContent=`(${index.occupation_count})`;saved();await loadOccupation();}catch(e){$('status').textContent=e.message+' Use the official wage dataset link below.';$('save').disabled=true;}
+const requestedNoc = query.get('noc');
+$('occupation').value = Object.hasOwn(index.occupations, requestedNoc) ? requestedNoc
+  : (index.occupations[initialNoc] ? initialNoc : Object.keys(index.occupations)[0]);$('occupation-count').textContent=`(${index.occupation_count})`;saved();await loadOccupation();}catch(e){$('status').textContent=e.message+' Use the official wage dataset link below.';$('save').disabled=true;}

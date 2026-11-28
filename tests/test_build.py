@@ -34,6 +34,27 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_guide_sitemap_and_missing_cpi_base(self):
+        from xml.etree.ElementTree import parse
+        cpi_path = self.root / 'web/data/cpi.json'
+        cpi = json.loads(cpi_path.read_text())
+        series = cpi['series']['Ontario']
+        latest = max(month for month, obs in series.items() if obs['value'] is not None)
+        previous_year = f"{int(latest[:4]) - 1}-{latest[5:]}"
+        series[previous_year]['value'] = None
+        cpi_path.write_text(json.dumps(cpi))
+        build(self.root)
+        dist = self.root / 'dist'
+        locations = [node.text for node in parse(dist / 'sitemap.xml').iterfind('.//{*}loc')]
+        self.assertEqual(len(locations), len(set(locations)))
+        for url in locations:
+            self.assertTrue(url.startswith('https://coolcode.ca/wagewindow/places/'))
+            page = dist / url.removeprefix('https://coolcode.ca/wagewindow/') / 'index.html'
+            self.assertIn(f'<link rel="canonical" href="{url}">', page.read_text())
+        ontario = (dist / 'places/ontario/index.html').read_text()
+        self.assertIn('The same month a year earlier has no published value', ontario)
+        self.assertNotIn('would need to pay', ontario)
+
     def test_assets_share_version_and_change_with_data(self):
         import re
         build(self.root)
