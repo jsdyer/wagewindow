@@ -1,7 +1,7 @@
 {
   "id": "wagewindow",
   "title": "Wage Window",
-  "description": "Compare Canadian wages and see whether your raise beat provincial inflation.",
+  "description": "Compare Canadian wages and check your raise against inflation in your province or territorial capital.",
   "category": "money",
   "tags": [
     "wages",
@@ -17,8 +17,30 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "ESDC Job Bank wage benchmarks and Statistics Canada monthly provincial CPI support private pay comparisons.",
-    "cadence": "Weekly"
+    "detail": "ESDC Job Bank publishes wages by occupation and region. Monthly Statistics Canada CPI measures price change for Canada, the ten provinces and each territorial capital.",
+    "cadence": "Weekly",
+    "probes": [
+      {
+        "label": "Job Bank wages checked",
+        "url": "https://coolcode.ca/wagewindow/data/index.json",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "occupation_count"
+          ],
+          "unit": "occupations"
+        }
+      },
+      {
+        "label": "Statistics Canada CPI checked",
+        "url": "https://coolcode.ca/wagewindow/data/cpi.json",
+        "path": [
+          "checked_at"
+        ]
+      }
+    ]
   },
   "result_directory": {
     "path": "places/",

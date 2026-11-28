@@ -54,6 +54,9 @@ class BuildTests(unittest.TestCase):
         ontario = (dist / 'places/ontario/index.html').read_text()
         self.assertIn('The same month a year earlier has no published value', ontario)
         self.assertNotIn('would need to pay', ontario)
+        self.assertIn('https://coolcode.ca/pantryprices/provinces/ontario/', ontario)
+        nunavut = (dist / 'places/nunavut/index.html').read_text()
+        self.assertNotIn('/pantryprices/provinces/', nunavut)
 
     def test_assets_share_version_and_change_with_data(self):
         import re

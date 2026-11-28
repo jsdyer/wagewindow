@@ -129,6 +129,10 @@ def build_places(stage, tool, on_coolcode):
                          f'{escape(flags)}</p><p>{link}</p>')
         else:
             cpi_text += f'<p>CPI for {escape(geo)} is available through {month_label(end)}. The same month a year earlier has no published value.</p>'
+        if name not in CAPITALS:
+            basket = anchor(f"https://coolcode.ca/pantryprices/provinces/{slug}/",
+                            f"See what butter, bread and eggs cost in {label}")
+            cpi_text += f"<p>{basket}.</p>"
         prices = f'<section><h2>What hourly pay would keep up with prices?</h2>{cpi_text}</section>'
         regions = sorted((r["name"], rid) for rid, r in index["regions"].items()
                          if r["province"] == region["province"] and rid != region_id)
