@@ -47,11 +47,12 @@ def guide_page(stage, path, title, description, body, tool, canonical_base):
     out.write_text(f"""<!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{full_title}</title><meta name="description" content="{escape(description, quote=True)}">{canonical}
+<meta name="theme-color" content="#292255"><link rel="icon" href="{prefix}slip.svg">
 <link rel="stylesheet" href="{prefix}style.css"></head><body>
 <a class="skip" href="#main">Skip to guide</a><header>{anchor("https://coolcode.ca/", "CoolCode.ca")}
 {anchor(prefix, tool["title"])}</header><main id="main" class="place-guide">
-<p class="eyebrow">{escape(tool["title"])}</p><h1>{escape(title)}</h1>
-<p class="intro">{escape(description)}</p>{body}</main><footer>
+<div class="mast"><div><p class="eyebrow brand">{escape(tool["title"])}</p><h1>{escape(title)}</h1>
+<p class="intro">{escape(description)}</p></div></div>{body}</main><footer>
 {anchor(prefix, "Open the wage calculator")} · {anchor(tool["source"], "Code and methodology")}
 </footer></body></html>""", encoding="utf-8")
 
@@ -101,7 +102,7 @@ def build_places(stage, tool, on_coolcode):
             link = anchor(calculator({"noc": code}, "wage-compare"), occupation)
             estimates = wages[code]
             table_rows.append(f'<tr><th scope="row">{link} <small>NOC {code}</small></th>'
-                              f'<td>{benchmark(estimates.get(region_id))}</td><td>{benchmark(estimates.get(national))}</td></tr>')
+                              f'<td><b class="cell-label" aria-hidden="true">{escape(label)}</b>{benchmark(estimates.get(region_id))}</td><td><b class="cell-label" aria-hidden="true">Canada</b>{benchmark(estimates.get(national))}</td></tr>')
         table = (f'<section><h2>What does the job pay?</h2><p>Gross wages in Canadian dollars from the {index["edition"]} Job Bank edition. '
                  'Choose a job to open both wage ranges and enter your own offer.</p>'
                  f'<div class="table-wrap"><table><caption>Selected occupations · median pay and source reference period</caption>'

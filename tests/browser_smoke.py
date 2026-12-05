@@ -29,6 +29,20 @@ def main():
     assert page.locator('#region-a option').count()==index['region_count']
     assert page.locator('#occupation option').count()==index['occupation_count']
     assert 'Halifax' in page.locator('#comparison').inner_text()
+    assert page.locator('link[rel=icon]').get_attribute('href')=='./slip.svg'
+    assert page.locator('#comparison article').count()==2
+    share=page.get_by_role('link',name='Link to these regions and occupation').get_attribute('href')
+    from urllib.parse import parse_qs,urlsplit
+    assert set(parse_qs(urlsplit(share).query))=={'noc','region','other'}
+    for track in page.locator('#comparison .track').all():
+     assert track.get_attribute('aria-hidden')=='true'
+     assert track.evaluate("e => parseFloat(e.style.getPropertyValue('--median')) <= 100")
+    page.locator('#comparison summary').first.focus()
+    page.keyboard.press('Enter')
+    assert page.locator('#comparison details a').first.get_attribute('href')==index['source_url']
+    page.set_viewport_size({'width':320,'height':820})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.set_viewport_size({'width':1280,'height':1000})
     page.locator('#search').fill(annual_noc)
     page.wait_for_function("document.querySelectorAll('#wages tr').length>0")
     page.locator('#region-a').select_option(annual_region)
