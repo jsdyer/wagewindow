@@ -22,3 +22,28 @@ export function rangeScale(estimates) {
       ? [e.low, e.median, e.high].map(value => value / max * 100) : null)
   };
 }
+
+// Match the reviewed 2021 SGC geography level and code. No town-name guesses
+// or substitution of a combined survey region for one of its components.
+export function vacancyComparison(snapshot,regions,noc) {
+  if(!Array.isArray(snapshot?.rates) || !/^\d{4}-(01|04|07|10)$/.test(snapshot.period) ||
+      !/^\d{5}$/.test(noc) || regions.length!==2 || regions[0]===regions[1]) return null;
+  const grades={A:'excellent',B:'very good',C:'good',D:'acceptable',E:'use with caution'};
+  const pair=[],flags=new Set();
+  for(const id of regions) {
+    if(!/^ER(?:\d{2}|\d{4})$/.test(id)) return null;
+    const dguid=id==='ER00'?'2021A000011124':(id.length===4?'2021A0002':'2021S0500')+id.slice(2);
+    const matches=snapshot.rates.filter(row=>Array.isArray(row) && row[0]===dguid);
+    if(matches.length!==1) return null;
+    const [,name,rate,quality]=matches[0];
+    if(typeof name!=='string' || !name.trim() || !Number.isFinite(rate) || rate<0 || rate>100 ||
+       !['','A','B','C','D','E'].includes(quality)) return null;
+    if(quality) flags.add(quality);
+    pair.push(name+' · '+rate.toFixed(1)+'%'+(quality?' ['+quality+']':''));
+  }
+  const {period}=snapshot;
+  const quarter=period.slice(0,4)+' Q'+(1+(Number(period.slice(-2))-1)/3);
+  const query=new URLSearchParams({via:'wagewindow',group:'quarterly',period,region:regions[0],other:regions[1],noc});
+  const legend=flags.size?'Estimate quality · '+[...flags].sort().map(q=>q+' = '+grades[q]).join(', ')+'.':'';
+  return {quarter,pair,legend,url:'https://coolcode.ca/vacancywindow/?'+query+'#output'};
+}

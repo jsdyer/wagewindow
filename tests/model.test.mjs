@@ -15,3 +15,22 @@ test('Wage ranges share a zero baseline and never mix units or plot incomplete r
   assert.equal(rangeScale([null,{...a,median:null}]),null);
   assert.deepEqual(rangeScale([a,{...b,inconsistent:true}]).positions,[[25,62.5,100],null]);
 });
+
+import {vacancyComparison} from '../web/model.mjs';
+test('Same-quarter comparison requires distinct, exact and publishable geographies',()=>{
+  const a=['2021S05001250','Halifax, Nova Scotia',0,'A'];
+  const b=['2021S05005920','Lower Mainland-Southwest, British Columbia',2.5,'E'];
+  const snapshot={period:'2026-07',rates:[b,a]};
+  const compare=changes=>vacancyComparison({...snapshot,...changes},['ER1250','ER5920'],'31301');
+  const result=compare();
+  assert.equal(result.quarter,'2026 Q3');
+  assert.deepEqual(result.pair,['Halifax, Nova Scotia · 0.0% [A]','Lower Mainland-Southwest, British Columbia · 2.5% [E]']);
+  assert.equal(result.url,'https://coolcode.ca/vacancywindow/?via=wagewindow&group=quarterly&period=2026-07&region=ER1250&other=ER5920&noc=31301#output');
+  for(const rates of [[a,a,b],[b],[a,['','Pooled',2,'A']],[a,[b[0],b[1],null,'F']],[a,[b[0],b[1],2,'F']]]) {
+    assert.equal(compare({rates}),null);
+  }
+  assert.equal(compare({period:'2026-08'}),null);
+  assert.equal(vacancyComparison(snapshot,['ER1250','ER1250'],'31301'),null);
+  assert.equal(vacancyComparison(snapshot,['ER1250','ER5920'],'31301&offer=50'),null);
+  assert.equal(compare({rates:[a,['2021A000259','British Columbia',3,'A']]}),null);
+});

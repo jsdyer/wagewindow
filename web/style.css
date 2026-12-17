@@ -136,3 +136,6 @@ td button { white-space:nowrap }
   .mast,.controls,th { color:black; background:white }
   .mast :is(a,p) { color:black }
 }
+.wage-cards .vacancies {margin-top:.85rem;padding:.75rem 1rem;background:var(--tint);border-radius:.6rem;font-size:.92rem}
+.vacancies span,.vacancies strong {display:block}
+.vacancies a {display:inline-block;font-weight:650;margin-top:.45rem}

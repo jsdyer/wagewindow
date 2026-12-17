@@ -8,6 +8,7 @@ Wage guides for provinces and territories show selected local and national media
 The two wage bars share a dollar scale. Each dot marks the median. Open Source and benefits under a region to check the underlying release. Incomplete or inconsistent ranges keep their published figures without a bar. Hourly and annual figures cannot share an axis. The link below the chart reopens the occupation and regions without including your private offer or hours.
 The raise calculator compares your old and current hourly-equivalent pay with all-items CPI for the exact selected province and months. Separate hours and weeks prevent a longer work week from masquerading as a raise.
 Look up published LMIA approvals for cooks alongside the Job Bank wage estimates.
+Compare nurse pay in Halifax and the Lower Mainland, then open Vacancy Window to compare the share of jobs open across all occupations. Change one area and follow your occupation code back to Wage Window.
 <!-- /coolcode:guide -->
 
 [Browse provincial and territorial wage guides](https://coolcode.ca/wagewindow/places/).
@@ -24,11 +25,19 @@ Look up published LMIA approvals for cooks alongside the Job Bank wage estimates
 
 The browser lazily loads one of ten NOC-prefix shards instead of the 18 MB original CSV. The normalized 2026 data totals approximately 2.75 MB. It retains every row key, low/median/high, annual flag, source, reference/revision dates, comments and benefits percentage. Unused average/quartile columns are not republished. Occupation/region/source/comment dictionaries are in the index.
 
+## Regional job vacancies
+
+[Try NOC 31301 in Halifax and the Lower Mainland](https://coolcode.ca/wagewindow/?noc=31301&region=ER1250&other=ER5920#wage-compare). The optional comparison uses the latest published quarter in [Vacancy Window](https://coolcode.ca/vacancywindow/) from Statistics Canada table 14-10-0441-01. The figures cover all occupations and are unadjusted for seasonality. Each Job Bank estimate retains its own reference period.
+
+The browser requests one fixed CoolCode file at `/vacancywindow/data/wage-context.json` without a referrer, credentials or search parameters. The link appears only with two distinct exact geographic matches and publishable rates for both places. If the file is unavailable, wage comparisons continue to work. On a click, the two public area codes, occupation code and quarter travel to the survey. Only the places and an optional occupation code come back.
+
 ## Privacy and saved comparisons
 
-Offer, hours, queries and imported files stay in this browser. Public JSON is loaded from the project path. Optional Save writes to `coolcode:wagewindow:plans` in localStorage. Plans include their own estimates, reference periods, checked date, original source URL and assumptions, so later public updates never rewrite old plans. Refreshes preserve saves; private browsing, storage restrictions or clearing data may not. Export backups. Imports validate size/schema/numbers, accept earlier coverage and never fetch imported URLs. CSV export quotes cells and guards spreadsheet-formula prefixes. Shared hub metrics/report controls retain their existing behaviour.
+Offer, hours, search text and imported files stay in this browser. Public JSON is loaded from the project path. Optional Save writes to `coolcode:wagewindow:plans` in localStorage. Plans include their own estimates, reference periods, checked date, original source URL and assumptions, so later public updates never rewrite old plans. Refreshes preserve saves; private browsing, storage restrictions or clearing data may not. Export backups. Imports validate size/schema/numbers, accept earlier coverage and never fetch imported URLs. CSV export quotes cells and guards spreadsheet-formula prefixes. Shared hub metrics/report controls retain their existing behaviour.
 
 ## Expand or customize
+
+When the survey changes geography codes, review the DGUID mapping in `web/model.mjs` and the receiving mapping in Vacancy Window. Check the coverage of both tools before supporting a new geography level. The two apps retain independent data checks and release schedules.
 
 1. Edit `web/config.json` for default NOC/regions, hours/week, weeks/year, saved-plan limit (up to 100) and stale-check days. Defaults do not cap coverage: all option counts derive from the source. Search accepts any published English/French title or NOC code.
 The province/territory guide directory and tool sitemap rebuild from the same downloaded snapshots on every build. Change `guide_occupations` in `web/config.json` to feature other published NOC codes. Missing medians stay labelled. The pay needed to maintain purchasing power is $30 × end CPI / start CPI. The example appears only when the same calendar month a year earlier has a CPI observation.

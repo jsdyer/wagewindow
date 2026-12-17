@@ -1,4 +1,4 @@
-import {rangeScale,money,decode,convert,compare,occupations,validateExport,csvCell} from './model.mjs';
+import {vacancyComparison,rangeScale,money,decode,convert,compare,occupations,validateExport,csvCell} from './model.mjs';
 const $=id=>document.getElementById(id),key='coolcode:wagewindow:plans';
 const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e;};
 let index,config,rows={},plans=[],cache=new Map(),sequence=0,ready=false;
@@ -11,6 +11,28 @@ function chosen(){return [$('region-a').value,$('region-b').value].map(id=>({id,
 function title(){const n=$('occupation').value;return `${index.occupations[n]?.name||'No matching occupation'} · NOC ${n}`;}
 function renderOccupations(){const selected=$('occupation').value,matches=occupations(index,$('search').value);$('occupation').replaceChildren();for(const [id,x]of matches){const o=el('option',`${x.name} · ${id}`);o.value=id;$('occupation').append(o);}if(matches.some(([id])=>id===selected))$('occupation').value=selected;$('occupation-count').textContent=`(${matches.length} of ${index.occupation_count})`;loadOccupation();}
 async function loadOccupation(){const token=++sequence,noc=$('occupation').value;ready=false;rows={};$('save').disabled=true;$('csv').disabled=true;$('comparison').replaceChildren();$('wages').replaceChildren();$('occupation-title').textContent=title();$('offer-summary').textContent='';if(!noc){$('status').textContent='No occupation matches. Try a broader term or a five-digit NOC code.';return;}try{const shard=noc[0];if(!cache.has(shard)){const response=await fetch(new URL(`./data/${shard}.json?v=${index.data_version}`,import.meta.url));if(!response.ok)throw new Error('Wage rows could not be loaded.');const payload=await response.json();if(payload.data_version!==index.data_version)throw new Error('The public edition changed while this tab was open. Reload to use its matching index and wage rows.');cache.set(shard,payload.occupations);}if(token!==sequence)return;rows=cache.get(shard)[noc]||{};ready=true;$('status').textContent=`${index.occupation_count} occupations · ${index.region_count} regions · ${index.row_count.toLocaleString()} source rows (${index.published_median_count.toLocaleString()} published medians)`;render();table();}catch(e){if(token===sequence)$('status').textContent=e.message+' Please reload or use the official source.';}}
+// Load the same small public table once, without passing selections or pay.
+let vacancyData;
+function showVacancies(cards,regions,noc) {
+  const target=document.createElement('div');
+  cards.append(target);
+  vacancyData ??= fetch('/vacancywindow/data/wage-context.json',{
+    credentials:'omit',referrerPolicy:'no-referrer'
+  }).then(r=>r.ok?r.json():null).catch(()=>null);
+  vacancyData.then(snapshot=>{
+    if(!target.isConnected) return;
+    const result=vacancyComparison(snapshot,regions.map(r=>r.id),noc);
+    if(!result) return;
+    const link=el('a','Check openings and average offers in Vacancy Window →');
+    link.href=result.url;
+    link.referrerPolicy='no-referrer';
+    target.className='vacancies';
+    target.append(el('strong','Vacancy rates across all occupations · '+result.quarter),
+      ...result.pair.map(value=>el('span',value)),link,
+      el('small','Statistics Canada · Share of jobs open for recruitment. '+result.legend),
+      el('small','This link shares the places and occupation code. Your pay and hours stay here.'));
+  });
+}
 function render(){
   if (!ready) return;
   const cards=$('comparison'), regions=chosen();
@@ -61,6 +83,7 @@ function render(){
   const note=el('small','');
   note.append(share,' · Excludes your offer and hours');
   cards.append(note);
+  showVacancies(cards,regions,$('occupation').value);
   offer();
 }
 function offer(){if(!ready)return;try{const v=inputs();if($('offer').value.trim()===''||$('hours').value.trim()===''||$('weeks').value.trim()==='')throw new Error('Enter an offer, paid hours and paid weeks.');const annual=convert(v.offer,v.unit,'year',v.hours,v.weeks),hourly=convert(v.offer,v.unit,'hour',v.hours,v.weeks);const messages=[`Your assumptions: ${money(hourly)}/hour ≈ ${money(annual)}/year.`];for(const r of chosen()){const c=compare(r.estimate,v.offer,v.unit,v.hours,v.weeks);messages.push(c?`${r.name}: ${money(Math.abs(c.difference))}/${c.unit} ${c.difference<0?'below':c.difference>0?'above':'from'} the published median${c.percent===null?'':` (${Math.abs(c.percent).toFixed(1)}% difference)`}.`:`${r.name}: ${r.estimate?.inconsistent?'published values are inconsistent':'no median available'}; offer comparison unavailable.`);}$('offer-summary').textContent=messages.join('\n');$('save').disabled=chosen().some(r=>!r.estimate);$('csv').disabled=false;}catch(e){$('offer-summary').textContent=e.message;$('save').disabled=true;$('csv').disabled=true;}}
@@ -74,7 +97,28 @@ $('export').onclick=()=>download('wagewindow-plans.json',JSON.stringify({schema:
 $('import').onchange=async()=>{try{const f=$('import').files[0];if(!f)return;if(f.size>2000000)throw new Error('Choose a JSON export smaller than 2 MB.');const incoming=validateExport(JSON.parse(await f.text()));if(plans.length+incoming.length>config.max_saved)throw new Error('Import would exceed the saved-comparison limit.');plans.push(...incoming);const ok=persist();saved();if(ok)$('status').textContent=`Imported ${incoming.length} comparisons.`;}catch(e){$('status').textContent=e.message;}finally{$('import').value='';}};
 $('clear').onclick=()=>{plans=[];persist();saved();$('status').textContent='Saved comparisons cleared.';};
 $('search').addEventListener('input',renderOccupations);$('occupation').addEventListener('change',loadOccupation);for(const id of ['region-a','region-b'])$(id).addEventListener('change',render);for(const id of ['offer','offer-unit','hours','weeks'])$(id).addEventListener('input',offer);$('region-filter').addEventListener('input',table);
+async function initialise(){
 try{[index,config]=await Promise.all([fetch('./data/index.json').then(r=>{if(!r.ok)throw new Error('Wage directory is unavailable.');return r.json();}),fetch('./config.json').then(r=>r.json())]);$('edition').textContent=`${index.edition} release · checked ${new Date(index.checked_at).toLocaleString()}`;if(index.status!=='ok'||(Date.now()-Date.parse(index.checked_at))/86400000>config.stale_days)$('edition').append(el('strong',' · Older capture: verify the official dataset.'));$('dataset').href=index.dataset_url;$('download-source').href=index.source_url;for(const id of ['region-a','region-b']){for(const [rid]of Object.entries(index.regions)){const o=el('option',regionName(rid));o.value=rid;$(id).append(o);}}const regions = document.body.dataset.useCase === 'nurse-wages-halifax-lower-mainland' ? ['ER1250','ER5920'] : config.default_regions;
+const fromVacancies=query.get('via')==='vacancywindow';
+if(fromVacancies) {
+  const valid=['region','other'].every(k=>Object.hasOwn(index.regions,query.get(k))) &&
+    query.get('region')!==query.get('other') && (!query.has('noc') || Object.hasOwn(index.occupations,query.get('noc')));
+  if(!valid) {
+    const reset=el('a','Choose a new comparison');
+    reset.href='./';
+    $('status').replaceChildren('The linked regions or occupation are unavailable in this edition. ',reset);
+    $('wage-compare').hidden=true;
+    $('offer-form').hidden=true;
+    $('all-regions').hidden=true;
+    return;
+  }
+  const message=el('p',query.has('noc')?'Back from Vacancy Window with the same occupation and selected areas.':'Areas from Vacancy Window. Choose an occupation to replace the example below.');
+  message.className='hint';
+  $('search').parentElement.insertBefore(message,$('search').previousElementSibling);
+  $('occupation').addEventListener('change',()=>message.remove(),{once:true});
+  $('search').addEventListener('input',()=>message.remove(),{once:true});
+  for(const key of ['region-a','region-b']) $(key).addEventListener('change',()=>message.remove(),{once:true});
+}
 for (const [i, key] of ['region', 'other'].entries()) {
   const value = query.get(key);
   $(i === 0 ? 'region-a' : 'region-b').value = Object.hasOwn(index.regions, value) ? value : regions[i];
@@ -84,3 +128,6 @@ if (!index.occupations[initialNoc] && document.body.dataset.useCase) throw new E
 const requestedNoc = query.get('noc');
 $('occupation').value = Object.hasOwn(index.occupations, requestedNoc) ? requestedNoc
   : (index.occupations[initialNoc] ? initialNoc : Object.keys(index.occupations)[0]);$('occupation-count').textContent=`(${index.occupation_count})`;saved();await loadOccupation();}catch(e){$('status').textContent=e.message+' Use the official wage dataset link below.';$('save').disabled=true;}
+
+}
+await initialise();

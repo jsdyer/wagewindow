@@ -24,6 +24,9 @@ def main():
     browser=p.chromium.launch(**options)
     page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/vacancywindow/data/wage-context.json',lambda route:route.fulfill(json={
+        'period':'2026-07','rates':[['2021S05001250','Halifax, Nova Scotia',2.4,'A'],
+            ['2021S05005920','Lower Mainland-Southwest, British Columbia',2.5,'B']]}))
     page.goto(f'http://127.0.0.1:{server.server_port}/wagewindow/')
     page.locator('#wages tr').first.wait_for()
     assert page.locator('#region-a option').count()==index['region_count']
@@ -34,6 +37,17 @@ def main():
     share=page.get_by_role('link',name='Link to these regions and occupation').get_attribute('href')
     from urllib.parse import parse_qs,urlsplit
     assert set(parse_qs(urlsplit(share).query))=={'noc','region','other'}
+    page.locator('.vacancies a').wait_for()
+    page.locator('#offer').fill('98012')
+    page.locator('#plan-name').fill('private')
+    onward=urlsplit(page.locator('.vacancies a').get_attribute('href'))
+    assert onward.path=='/vacancywindow/'
+    assert set(parse_qs(onward.query))=={'via','group','period','region','other','noc'}
+    assert 'private' not in onward.query and '98012' not in onward.query
+    page.locator('#region-b').select_option('ER1250')
+    assert page.locator('.vacancies').count()==0
+    page.locator('#region-b').select_option('ER5920')
+    page.locator('.vacancies a').wait_for()
     for track in page.locator('#comparison .track').all():
      assert track.get_attribute('aria-hidden')=='true'
      assert track.evaluate("e => parseFloat(e.style.getPropertyValue('--median')) <= 100")
@@ -100,6 +114,11 @@ def main():
     case_page.wait_for_function("() => document.querySelector('#cpi-to').value && document.querySelector('#cpi-geo').value==='Iqaluit, Nunavut'")
     assert case_page.locator('#cpi-from').input_value() == case_page.evaluate("new URLSearchParams(location.search).get('from')")
     assert case_page.locator('#cpi-to').input_value() == case_page.evaluate("new URLSearchParams(location.search).get('to')")
+    page.goto(f'http://127.0.0.1:{server.server_port}/wagewindow/?via=vacancywindow&region=ER1250&other=ER0000')
+    page.wait_for_function("document.querySelector('#status').textContent.includes('unavailable')")
+    assert page.locator('#wage-compare').is_hidden()
+    assert page.locator('.vacancies a').count()==0
+    assert not errors,errors
     browser.close()
    print('Browser checks passed: subpath, source data, calculations, safe saved plans, reload, JSON export/import and mobile layout')
   finally:server.shutdown()
