@@ -2,6 +2,8 @@
 
 [Open Wage Window](https://coolcode.ca/wagewindow/) searches the full ESDC Job Bank wage edition, compares occupations across Canadian regions, and puts a gross offer alongside published wage benchmarks.
 
+The four illustrated shortcuts open software, nursing, electrical or cooking occupations in the current pair of regions. **Swap regions** reverses the comparison. **Use Canada for B** keeps the first region and loads the national row for the second. A median gap appears only when both rows have reported, internally consistent medians with matching pay units and the same known reference period. These shortcuts leave offer amounts and working hours unchanged.
+
 <!-- coolcode:guide -->
 Wage Window includes every occupation-region row in the ESDC Job Bank wage download, including unavailable estimates. Search by English/French occupation title or NOC code, compare any two regions, inspect low/median/high wages and their own reference periods, or compare a gross offer using your paid hours and weeks. Annual source wages remain annual; missing values stay missing. Optional private comparisons preserve the selected edition and assumptions, survive refreshes and export/import as JSON; current comparisons also export CSV. The official release is checked weekly; failed downloads retain the previous good edition with its original successful check date.
 Wage guides for provinces and territories show selected local and national medians with each row’s reference period. An example translates $30/hour from a year earlier into the latest CPI month. For territories the CPI applies to the named capital only. Each occupation opens directly in the calculator with the same geography, and the inflation example links to its exact months.

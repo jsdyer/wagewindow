@@ -34,3 +34,15 @@ test('Same-quarter comparison requires distinct, exact and publishable geographi
   assert.equal(vacancyComparison(snapshot,['ER1250','ER5920'],'31301&offer=50'),null);
   assert.equal(compare({rates:[a,['2021A000259','British Columbia',3,'A']]}),null);
 });
+
+import {medianGap} from '../web/model.mjs';
+test('median differences only combine compatible published values',()=>{
+  const a={median:32.10,annual:false,period:'2024–2025'};
+  const b={...a,median:28.77};
+  assert.equal(medianGap(a,b),3.33);
+  assert.equal(medianGap(b,a),-3.33);
+  assert.equal(medianGap(a,a),0);
+  for(const other of [null,{median:null},{inconsistent:true},{period:'2021'},{annual:true}])
+    assert.equal(medianGap(a,other && {...b,...other}),null);
+  assert.equal(medianGap({...a,period:'NA'},{...b,period:'NA'}),null);
+});

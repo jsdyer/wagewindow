@@ -34,6 +34,28 @@ def main():
     assert 'Halifax' in page.locator('#comparison').inner_text()
     assert page.locator('link[rel=icon]').get_attribute('href')=='./slip.svg'
     assert page.locator('#comparison article').count()==2
+    # An illustrated shortcut clears a conflicting search but keeps the selected places and private pay.
+    start=page.input_value('#occupation')
+    page.set_viewport_size({'width':320,'height':820})
+    page.fill('#offer','31.50')
+    page.fill('#search','72200')
+    page.locator('#quick-jobs [data-noc="31301"]').click()
+    page.locator('#wages tr').first.wait_for()
+    assert page.input_value('#occupation')=='31301' and page.input_value('#search')==''
+    assert page.input_value('#region-a')=='ER1250' and page.input_value('#region-b')=='ER5920'
+    assert page.locator('#quick-jobs [aria-pressed="true"]').get_attribute('data-noc')=='31301'
+    page.click('#swap')
+    assert page.input_value('#region-a')=='ER5920' and page.input_value('#region-b')=='ER1250'
+    page.click('#national')
+    assert page.input_value('#region-b')=='ER00' and page.locator('#national').is_disabled()
+    assert page.input_value('#offer')=='31.50'
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.select_option('#region-b','ER5920')
+    assert page.locator('#swap').is_disabled() and page.locator('#comparison .median-gap').count()==0
+    page.select_option('#region-a','ER1250')
+    page.select_option('#occupation',start)
+    page.locator('#wages tr').first.wait_for()
+    page.set_viewport_size({'width':1280,'height':1000})
     share=page.get_by_role('link',name='Link to these regions and occupation').get_attribute('href')
     from urllib.parse import parse_qs,urlsplit
     assert set(parse_qs(urlsplit(share).query))=={'noc','region','other'}
@@ -65,6 +87,8 @@ def main():
     assert f'${annual_median:,.2f}/year' in page.locator('#offer-summary').inner_text()
     page.locator('#plan-name').fill('<img src=x onerror=alert(1)>');page.locator('#save').click()
     assert page.locator('#saved article').count()==1;assert page.locator('img').count()==0
+    page.locator('#offer-form a[href="#saved-plans"]').click()
+    assert page.locator('#saved-plans').is_visible()
     page.reload();page.locator('#saved article').wait_for();assert annual_title in page.locator('#saved').inner_text()
     with page.expect_download() as event:page.locator('#export').click()
     path=Path(temporary)/'plans.json';event.value.save_as(path)

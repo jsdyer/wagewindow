@@ -47,3 +47,11 @@ export function vacancyComparison(snapshot,regions,noc) {
   const legend=flags.size?'Estimate quality · '+[...flags].sort().map(q=>q+' = '+grades[q]).join(', ')+'.':'';
   return {quarter,pair,legend,url:'https://coolcode.ca/vacancywindow/?'+query+'#output'};
 }
+
+// A difference needs the same pay unit and the same documented period.
+export function medianGap(a,b) {
+  if (!a || !b || !a.period || a.period==='NA' || a.period!==b.period ||
+      a.annual!==b.annual || a.inconsistent || b.inconsistent ||
+      !Number.isFinite(a.median) || !Number.isFinite(b.median)) return null;
+  return (Math.round(a.median*100)-Math.round(b.median*100))/100;
+}

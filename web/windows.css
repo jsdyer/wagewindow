@@ -1,0 +1,139 @@
+/* Illustrated occupation windows double as shortcuts into the real search. */
+:root {
+  --night:#251f43;--ink:#29233e;--purple:#493681;--berry:#9b3644;
+  --rule:#d5cfd8;--paper:#fffef9;--muted:#59566b;--tint:#ebe8f7;
+  background:#f9f7ef;
+}
+header,footer{font-weight:600}
+header{font-size:.85rem;padding-block:.85rem}
+main {padding-bottom:1.5rem}
+#wage-compare,#occupation-title,#offer-form,#raise-form,#all-regions,#saved-plans,#dataset-info { scroll-margin-top:5.5rem }
+.mast {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:1.3rem 2rem;
+  border-radius:.85rem .85rem 0 0;
+  padding:clamp(1.15rem,2.4vw,2rem) clamp(1rem,2.4vw,2rem) 1rem;
+  background:#252044;color:#fff9df;
+}
+.mast .brand {
+  font:700 clamp(.72rem,1.15vw,.87rem)/1.45 ui-monospace,monospace;
+  color:#93e0c7;letter-spacing:.065em;margin:0;
+}
+.brand::before{content:none}
+.mast h1 {
+  font:800 clamp(2.7rem,5.5vw,4.7rem)/1.04 system-ui,sans-serif;
+  letter-spacing:-.067em;color:#fff9df;margin:.3rem 0 .75rem;
+}
+.mast .intro,.mast .case-description {font-size:clamp(1rem,1.4vw,1.07rem);max-width:45ch;margin:0;line-height:1.45;color:#ebe7ff}
+.mast nav {grid-column:1/-1;border-top:1px solid #615977;padding-top:.8rem}
+.task-links {display:flex;justify-content:space-between;gap:.5rem 1.25rem;flex-wrap:wrap}
+.task-links a {border:0;padding:.1rem;font-size:.93rem;font-weight:650;text-decoration:none;line-height:1.4}
+.task-links a::after {content:'→';color:#ffcc66;font-weight:700;font-size:1rem}
+.task-links a[href^="#"]::after {content:'↓'}
+[data-use-case] .mast h1 {font-size:clamp(2rem,3.35vw,3.1rem);letter-spacing:-.045em}
+[data-use-case] .mast .case-description {max-width:80ch;margin:0 auto .8rem 0}
+[data-use-case] .mast .task-links {justify-content:start}
+#quick-jobs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.35rem,1vw,.85rem);align-items:end}
+#quick-jobs button{
+  display:flex;flex-direction:column;min-width:0;gap:.55rem;
+  padding:0 0 .48rem;background:none;border:none;border-bottom:3px solid transparent;
+  border-radius:0;color:#fff8e7;font-size:clamp(.84rem,1.28vw,1rem);line-height:1;
+}
+#quick-jobs button::before{
+  display:block;width:100%;aspect-ratio:150/148;content:'';
+  background:url('./occupations.svg') 0 0/400% 100% no-repeat;
+}
+#quick-jobs [data-noc='31301']::before {background-position:33.3333% 0}
+#quick-jobs [data-noc='72200']::before {background-position:66.6667% 0}
+#quick-jobs [data-noc='63200']::before {background-position:100% 0}
+#quick-jobs button[aria-pressed=true]{color:#ffd164;border-color:currentColor}
+#quick-jobs button:hover,#quick-jobs button:focus-visible{color:#96efda;text-decoration:underline;text-underline-offset:.2em}
+#status {margin:0;padding:.65rem 1.4rem;background:#ede8d9;border-inline:1px solid #dfd7c3;font-size:.88rem;color:#413c55}
+.workspace {margin-bottom:.45rem;border-radius:0 0 .8rem .8rem;overflow:clip}
+.controls,.results {padding:clamp(1rem,2vw,1.65rem)}
+.controls {border-radius:0;background:#eeebf9;border-right:1px solid var(--rule)}
+.controls h2 {font-size:1.35rem;letter-spacing:-.035em}
+.controls label {font-size:.88rem}
+.first-area::before,.second-area::before {display:inline-block;content:'';width:.73rem;height:.73rem;border-radius:50%;background:var(--purple);margin-right:.35rem}
+.second-area::before {background:var(--berry)}
+.switches {display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}
+.switches button {font-size:.85rem;padding:.45rem .65rem;background:white;color:var(--purple);border-color:#b7accf;min-height:2.5rem;flex:auto}
+.switches button:hover:not(:disabled) {background:var(--night);color:white}
+.to-comparison {display:none}
+.results h2{font-size:clamp(1.4rem,2.2vw,1.86rem);font-weight:730;letter-spacing:-.035em;text-wrap:balance}
+.median-gap{margin:.75rem 0 .55rem;padding:.6rem .85rem;background:#e3f4ed;color:#174940;font-weight:650;border-left:4px solid #27816f;font-size:.94rem}
+.wage-cards article {padding-block:.85rem .55rem}
+#comparison .track {height:.56rem;background-color:#e6e2ed}
+.wage-cards .pay span{text-transform:uppercase;font-size:.75rem;font-weight:640;letter-spacing:.06em}
+.wage-cards .vacancies{background:#f0eeef}
+[data-coolcode-commitments]{margin:.8rem 0}
+#offer-form{margin-top:1.4rem;border-top:4px solid var(--purple)}
+#raise-form {border-top:4px solid var(--berry)}
+#all-regions {border-top:4px solid var(--night)}
+@media (max-width:950px){
+  .mast{gap:1rem}
+  .mast .brand{font-size:.74rem}
+  #quick-jobs{gap:.55rem}
+}
+@media(max-width:850px){
+  .workspace{gap:0}
+  .controls{border-right:0;border-bottom:1px solid var(--rule)}
+  .mast{grid-template-columns:1fr 1.15fr}
+  .mast h1{font-size:clamp(2.05rem,5.15vw,2.75rem)}
+  .mast .intro{font-size:.94rem}
+  .task-links {gap:.25rem .8rem}
+  .task-links a{font-size:.86rem;gap:.3rem}
+  .to-comparison{display:inline-block;margin-top:.75rem;font-weight:650;font-size:.93rem}
+  .controls .hint {margin-top:.45rem}
+}
+@media(max-width:730px){
+  .mast{grid-template-columns:1fr}
+  .mast .nameplate {text-align:center}
+  .mast .brand{justify-content:center}
+  .mast .intro{margin:auto;font-size:.98rem}
+  .mast h1{font-size:clamp(2.25rem,10vw,3.2rem);margin:.2rem 0 .4rem}
+  #quick-jobs{max-width:28rem;width:100%;justify-self:center}
+  #quick-jobs button {font-size:clamp(.76rem,2.8vw,.9rem);gap:.45rem}
+  .mast nav{padding-top:.5rem}
+  .task-links{display:grid;grid-template-columns:1fr 1fr}
+  .task-links a{padding:.4rem 0;line-height:1.18}
+  .mast .case-description {font-size:.94rem}
+  .mast{padding-bottom:.7rem;gap:.8rem}
+  #status{padding:.65rem .95rem;font-size:.81rem}
+  #all-regions table,#all-regions tbody,#table-caption {display:block}
+  #all-regions thead {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  #wages tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem .55rem;border-top:1px solid var(--rule);padding:.95rem .9rem;align-items:start}
+  #wages td{border:none;padding:0;overflow-wrap:anywhere}
+  #wages td:first-child{grid-column:1/-1;font-size:1rem;font-weight:700}
+  #wages td:nth-child(2)::before{content:'Low'}
+  #wages td:nth-child(3)::before{content:'Median'}
+  #wages td:nth-child(4)::before{content:'High'}
+  #wages td:nth-child(5)::before{content:'Unit'}
+  #wages td:nth-child(6)::before{content:'Period'}
+  #wages td::before {display:block;color:var(--muted);font-size:.8rem;font-weight:600}
+  #wages td button {padding:.45rem;width:100%}
+}
+@media(max-width:430px){
+  .mast {padding:.95rem .85rem .55rem}
+  .mast .brand{font-size:.69rem;letter-spacing:.04em}
+  .mast h1{letter-spacing:-.06em}
+  #quick-jobs{gap:.48rem}
+  #quick-jobs button{font-size:.75rem}
+  .task-links a{font-size:.78rem}
+  .task-links a::after{font-size:.8rem}
+  #wages tr {grid-template-columns:minmax(0,1fr) auto}
+  #wages td{grid-column:1/-1;display:flex;justify-content:space-between;gap:.5rem}
+}
+@media(max-width:359px){
+  header{font-size:.78rem;gap:.4rem}
+  .mast .intro{font-size:.92rem}
+  .mast .brand{font-size:.66rem}
+  #quick-jobs button{font-size:.7rem}
+  .task-links a{font-size:.76rem}
+  .task-links a::after{display:none}
+}
+@media print{
+  #quick-jobs,.switches,.to-comparison{display:none}
+  .mast{display:block;background:white}
+  .mast :is(h1,p,a){color:black}
+}
