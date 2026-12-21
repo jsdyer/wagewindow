@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 
+from occupations import PROVINCES, build_occupations, guide_links
+
 CPI_TABLE = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401"
 CAPITALS = {
     "Yukon Territory": "Whitehorse, Yukon",
@@ -150,15 +152,17 @@ def build_places(stage, tool, on_coolcode):
                 f'{escape(geo)}. Household spending patterns can differ.</p>'
                 f'<p>{anchor("https://coolcode.ca/inflation-basket/", "Compare changes in consumer prices over other periods")}</p></section>')
         back = '<p>' + anchor("../", "Browse all provinces and territories") + '</p>'
-        guide_page(stage, path, title, description, back + table + prices + local + data, tool, canonical_base)
+        comparisons = guide_links("../../") if region_id in PROVINCES else ""
+        guide_page(stage, path, title, description, back + table + prices + local + comparisons + data, tool, canonical_base)
     if not place_links:
         raise ValueError("No matching wage and CPI geographies")
     cards = "".join(f"<li>{anchor(href, name)}</li>" for name, href in sorted(place_links))
     guide_page(stage, directory, "Canadian wages by province and territory",
                "Choose where you work to compare occupation wages with Canada and see what raise would keep up with local inflation.",
                f'<ul class="place-list">{cards}</ul><p>Wages cover the named province or territory. '
-               'Territorial price comparisons use the capital city. The calculator opens with your chosen place and occupation.</p>',
+               'Territorial price comparisons use the capital city. The calculator opens with your chosen place and occupation.</p>' + guide_links('../'),
                tool, canonical_base)
+    paths.extend(build_occupations(stage, tool, canonical_base, index, wages))
     if canonical_base:
         urls = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for p in paths:

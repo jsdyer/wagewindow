@@ -138,6 +138,18 @@ def main():
     case_page.wait_for_function("() => document.querySelector('#cpi-to').value && document.querySelector('#cpi-geo').value==='Iqaluit, Nunavut'")
     assert case_page.locator('#cpi-from').input_value() == case_page.evaluate("new URLSearchParams(location.search).get('from')")
     assert case_page.locator('#cpi-to').input_value() == case_page.evaluate("new URLSearchParams(location.search).get('to')")
+    case_page.goto(f'http://127.0.0.1:{server.server_port}/wagewindow/places/')
+    case_page.get_by_role('link', name='Web developer wages', exact=True).click()
+    for width in (1280,320):
+        case_page.set_viewport_size({'width':width,'height':820})
+        assert case_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        assert case_page.locator('tbody tr').count()==11
+        bars=case_page.locator('tbody .track').evaluate_all('bars => bars.map(b => b.offsetWidth)')
+        assert min(bars)>100 and len(set(bars))==1
+    case_page.get_by_role('link',name='British Columbia',exact=True).click()
+    case_page.wait_for_function("() => document.querySelector('#wages tr') && document.querySelector('#cpi-geo').value==='British Columbia'")
+    assert case_page.input_value('#occupation')=='21234'
+    assert case_page.input_value('#region-a')=='ER59' and case_page.input_value('#region-b')=='ER00'
     page.goto(f'http://127.0.0.1:{server.server_port}/wagewindow/?via=vacancywindow&region=ER1250&other=ER0000')
     page.wait_for_function("document.querySelector('#status').textContent.includes('unavailable')")
     assert page.locator('#wage-compare').is_hidden()

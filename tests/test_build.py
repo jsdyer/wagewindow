@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -9,6 +10,13 @@ from build import ROOT, build, metadata
 
 
 class BuildTests(unittest.TestCase):
+    profiles = {
+        "21234": "occupations/web-developers-21234/",
+        "21232": "occupations/software-developers-21232/",
+        "11100": "occupations/accountants-11100/",
+        "72200": "occupations/electricians-72200/",
+    }
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -47,8 +55,11 @@ class BuildTests(unittest.TestCase):
         dist = self.root / 'dist'
         locations = [node.text for node in parse(dist / 'sitemap.xml').iterfind('.//{*}loc')]
         self.assertEqual(len(locations), len(set(locations)))
+        base = 'https://coolcode.ca/wagewindow/'
+        self.assertEqual({url for url in locations if not url.startswith(base + 'places/')},
+                         {base + path for path in self.profiles.values()})
+        self.assertEqual(len(locations), 14 + len(self.profiles))
         for url in locations:
-            self.assertTrue(url.startswith('https://coolcode.ca/wagewindow/places/'))
             page = dist / url.removeprefix('https://coolcode.ca/wagewindow/') / 'index.html'
             self.assertIn(f'<link rel="canonical" href="{url}">', page.read_text())
         ontario = (dist / 'places/ontario/index.html').read_text()
@@ -58,8 +69,60 @@ class BuildTests(unittest.TestCase):
         nunavut = (dist / 'places/nunavut/index.html').read_text()
         self.assertNotIn('/pantryprices/provinces/', nunavut)
 
+    def test_occupation_guides_use_all_ten_provinces_and_matching_rows(self):
+        build(self.root)
+        dist = self.root / "dist"
+        index = json.loads((dist / "data/index.json").read_text())
+        titles = set()
+        for noc, path in self.profiles.items():
+            page = (dist / path / "index.html").read_text()
+            titles.add(re.search(r"<title>(.*?)</title>", page)[1])
+            self.assertEqual(page.count("<h1>"), 1)
+            self.assertEqual(page.count("/assets/tool-finder.js"), 1)
+            self.assertIn('rel="icon" href="../../slip.svg"', page)
+            self.assertIn(index["occupations"][noc]["name"], page)
+            self.assertIn(index["source_url"], page)
+            self.assertIn(index["dataset_url"], page)
+            for context, prefix in (("", "./"), ("places/", "../"), ("places/quebec/", "../../")):
+                self.assertIn(f'href="{prefix}{path}"', (dist / context / "index.html").read_text())
+            rows = json.loads((dist / f"data/{noc[0]}.json").read_text())["occupations"][noc]
+            rendered = re.findall(r'<tr>\s*<th scope="row">(.*?)</tr>', page, re.S)
+            self.assertEqual(len(rendered), 11)
+            for rid in ("ER00", "ER10", "ER1110", "ER12", "ER13", "ER24", "ER35", "ER46", "ER47", "ER48", "ER59"):
+                row = rows[rid]
+                label = index["regions"][rid]["name"]
+                html = next(x for x in rendered if label + "</" in x)
+                if rid != "ER00":
+                    self.assertIn(f"?noc={noc}&amp;region={rid}&amp;other=ER00", html)
+                self.assertIn('class="track"', html)
+                self.assertIn(row[5], page)
+                self.assertIn(index["sources"][row[4]], page)
+                for value in row[:3]:
+                    self.assertIn(f"${value:.2f}", html)
+        self.assertEqual(len(titles), len(self.profiles))
+
+    def test_occupation_guide_quality_and_refresh_guards(self):
+        index_path = self.root / "web/data/index.json"
+        index = json.loads(index_path.read_text())
+        index["quality_warnings"].append({"noc": "21234", "region": "ER59", "issue": "Review <estimate>"})
+        index_path.write_text(json.dumps(index))
+        build(self.root)
+        guide = self.root / "dist" / self.profiles["21234"] / "index.html"
+        existing = guide.read_text()
+        self.assertIn("Review &lt;estimate&gt;", existing)
+        self.assertNotIn("Review <estimate>", existing)
+        data_path = self.root / "web/data/2.json"
+        data = json.loads(data_path.read_text())
+        row = data["occupations"]["21234"]["ER59"]
+        for key, value in ((0, None), (2, 0), (3, 1), (5, "2021")):
+            original, row[key] = row[key], value
+            data_path.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "21234 in ER59"):
+                build(self.root)
+            self.assertEqual(guide.read_text(), existing)
+            row[key] = original
+
     def test_assets_share_version_and_change_with_data(self):
-        import re
         build(self.root)
         page=(self.root/'dist/index.html').read_text()
         version=re.search(r'app\.mjs\?v=([a-f0-9]{16})',page).group(1)

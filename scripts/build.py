@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
 from places import build_places
+from occupations import guide_links
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -133,6 +134,7 @@ def build(root=ROOT):
         case_links = '<p class="case-description">' + escape(case["description"]) + '</p><p class="task-links"><a href="#old-pay">Compare my raise with inflation</a><a href="./">Open ' + escape(tool["title"]) + '</a></p>'
         case_page = re.sub(r'<p class="task-links" data-task-links>.*?</p>', lambda _: case_links, case_page, count=1)
         (stage / filename).write_text(add_search_metadata(case_page, case_tool, category="FinanceApplication"), encoding="utf-8")
+        page = page.replace("<!-- OCCUPATION_LINKS -->", guide_links("./"))
         page = add_search_metadata(page, tool, category="FinanceApplication")
         index.write_text(page, encoding="utf-8")
         build_places(stage, tool, on_coolcode)
