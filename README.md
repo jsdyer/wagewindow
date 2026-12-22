@@ -16,6 +16,18 @@ Compare nurse pay in Halifax and the Lower Mainland, then open Vacancy Window to
 
 [Browse provincial and territorial wage guides](https://coolcode.ca/wagewindow/places/).
 
+## Comparing a job offer
+
+Try [registered nurse wages in Halifax and the Lower Mainland](https://coolcode.ca/wagewindow/?noc=31301&region=ER1250&other=ER5920#wage-compare). Search by title, a few words in English or French, or a NOC code. Type without accents if needed. Use the arrow keys and Enter to choose a suggestion, or browse every match in the occupation selector.
+
+Choose **Check an offer** and enter gross pay and a work schedule. Hourly pay times paid hours per week times paid weeks gives an annual equivalent. A paid week is annual pay divided by paid weeks. A monthly average is annual pay divided by twelve. Taxes, overtime premiums, benefits and local living costs are outside the comparison.
+
+**Show on wage bars** adds a private marker at the converted offer on each available range. An offer above the largest chart value is labelled above scale. The source bars keep their scale. **Use as current pay** copies the offer, unit and paid schedule into the raise calculator on the same page.
+
+**Find closest medians** sorts the regional rows by distance from your converted offer. The table keeps distinct groups for each original wage unit and reference period. Each group has a common zero baseline and its highest median fills the bar. A missing, inconsistent or undated median stays visible at the end of the table without a rank. Choose a region type, filter by English or French name, or select A or B to change one side of the comparison. These rankings compare areas, not individual earners.
+
+The **Copy link** button includes only your public occupation and two area codes. Hours, pay, savings, search terms and offer markers stay out of that link. Exported files can contain private pay details.
+
 ## Source and coverage
 
 - [ESDC Job Bank wage data](https://open.canada.ca/data/en/dataset/adad580f-76b0-4502-bd05-20c125de9116), under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Attribution: Employment and Social Development Canada / Job Bank. This independent tool is not an official government service.
@@ -39,6 +51,8 @@ The browser requests one fixed CoolCode file at `/vacancywindow/data/wage-contex
 Offer, hours, search text and imported files stay in this browser. Public JSON is loaded from the project path. Optional Save writes to `coolcode:wagewindow:plans` in localStorage. Plans include their own estimates, reference periods, checked date, original source URL and assumptions, so later public updates never rewrite old plans. Refreshes preserve saves; private browsing, storage restrictions or clearing data may not. Export backups. Imports validate size/schema/numbers, accept earlier coverage and never fetch imported URLs. CSV export quotes cells and guards spreadsheet-formula prefixes. Shared hub metrics/report controls retain their existing behaviour.
 
 ## Expand or customize
+
+Set `shortcuts` in `web/config.json` to the desired NOC codes and their short labels. The occupation index supplies the complete titles. The `single_regions` list identifies the individual economic region codes that cover all of PEI or a territory. Review this list if Job Bank changes its geography. The table also recognizes the two-digit provincial codes and keeps the national row separate. The finder, offer conversion and table are implemented in `web/finder.mjs`, `web/benchmark.mjs` and `web/regions.mjs`. The bundled DM Sans, Fraunces and IBM Plex Mono font files have their licence texts under `web/fonts/`.
 
 When the survey changes geography codes, review the DGUID mapping in `web/model.mjs` and the receiving mapping in Vacancy Window. Check the coverage of both tools before supporting a new geography level. The two apps retain independent data checks and release schedules.
 

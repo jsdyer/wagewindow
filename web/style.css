@@ -1,16 +1,21 @@
+@font-face{font-family:"DM Sans";src:url(fonts/DMSans_400Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/DMSans_700Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fonts/fraunces-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono.woff2) format("woff2");font-weight:700;font-display:swap}
 :root {
-  --ink:#25203a; --night:#292255; --purple:#5636a0; --berry:#a21f56;
-  --rule:#d9d4e4; --paper:#fff; --muted:#564f68; --tint:#eeeafa;
-  color:var(--ink); background:#f7f6fb;
-  font:1rem/1.52 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  --ink:#271f3f; --night:#312453; --purple:#50357d; --berry:#ab4318;
+  --rule:#ded9d3; --paper:#fff; --muted:#564f68; --tint:#eeeafa;
+  color:var(--ink); background:#faf8f3;
+  font:1rem/1.52 "DM Sans",Arial,sans-serif; font-variant-numeric:tabular-nums;
 }
 * { box-sizing:border-box }
 [hidden] { display:none!important }
-body { margin:0 }
+body { margin:0;overflow-wrap:anywhere }
+cc-finder:not([hidden])~header {display:none}
 a { color:var(--purple); text-underline-offset:.2em }
 a:hover { text-decoration-thickness:2px }
 :focus-visible { outline:3px solid #006da2; outline-offset:3px }
-header,main,footer { max-width:79rem; margin:auto; padding:1rem clamp(1rem,3vw,2.5rem) }
+header,main,footer { max-width:80rem; margin:auto; padding:1rem clamp(1rem,3vw,2.5rem) }
 header { display:flex; justify-content:space-between; gap:1rem; font-size:.9rem }
 main { padding-top:0 }
 footer { border-top:1px solid var(--rule); padding-bottom:3rem }
@@ -21,19 +26,19 @@ footer { border-top:1px solid var(--rule); padding-bottom:3rem }
   gap:2rem; padding:clamp(1.1rem,3vw,2.2rem);
   background:var(--night); color:white; border-radius:.6rem;
 }
-.eyebrow { color:var(--purple); margin:0 0 .5rem; font:bold .8rem/1.4 ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase }
-.brand { display:flex; align-items:center; gap:.7rem; color:#ffcbdd; font-size:1rem }
+.eyebrow { color:var(--purple); margin:0 0 .5rem; font:700 .76rem/1.4 "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase }
+.brand { display:flex; align-items:center; gap:.7rem; color:#ffd09b; font-size:1rem }
 .brand::before { content:''; width:3.1rem; height:3.1rem; border-radius:.55rem; background:white url(slip.svg) center/cover; box-shadow:0 0 0 1px #a098d1 }
 h1,h2,h3 { margin:0; line-height:1.16; overflow-wrap:anywhere }
-h1 { font:normal clamp(2rem,4.4vw,3.9rem)/1.04 Georgia,serif; letter-spacing:-.04em; text-wrap:balance; margin:.75rem 0 }
-h2 { font-size:clamp(1.38rem,2.4vw,1.85rem); letter-spacing:-.025em }
+h1 { font:800 clamp(2rem,4.4vw,3.9rem)/1.04 Fraunces,Georgia,serif; letter-spacing:-.04em; text-wrap:balance; margin:.75rem 0 }
+h2 { font-family:Fraunces,Georgia,serif;font-weight:800; font-size:clamp(1.38rem,2.4vw,1.85rem); letter-spacing:-.025em }
 h3 { font-size:1.06rem }
 .intro,.case-description { color:#ece9ff; margin:.75rem 0 0; max-width:64ch }
 .mast a { color:#fff }
 .mast :focus-visible { outline-color:#ffc763 }
 .task-links { display:grid; margin:0; font-size:.95rem }
 .task-links a { padding:.64rem .3rem; border-bottom:1px solid #665e89; text-decoration:none; display:flex; align-items:center; justify-content:space-between; gap:.5rem }
-.task-links a::after { content:'→'; color:#ffcbdd; font-size:1.3rem }
+.task-links a::after { content:'→'; color:#ffd09b; font-size:1.3rem }
 .task-links a:hover { text-decoration:underline }
 [data-use-case] .intro { display:none }
 #status,#edition,.hint,small,caption { color:var(--muted); font-size:.88rem }
@@ -44,12 +49,12 @@ section { padding:clamp(1rem,2.5vw,2rem); background:var(--paper); margin:0 0 1.
 .workspace { display:grid; grid-template-columns:minmax(17rem,34%) minmax(0,1fr); padding:0 }
 .controls,.results { min-width:0; padding:clamp(1rem,2.5vw,2rem) }
 .controls { background:var(--tint); border-radius:.55rem 0 0 .55rem }
-.controls h2 { font-size:1.32rem }
+.controls h2 { font-family:Fraunces,Georgia,serif;font-weight:800; font-size:1.32rem }
 .hint { max-width:86ch; margin:1rem 0 0 }
 .hint a { display:inline-block }
 label { display:block; font-size:.9rem; font-weight:650; margin:1rem 0 .25rem }
-input,select { display:block; width:100%; min-width:0; max-width:100%; background:white; color:var(--ink); font:400 1rem/1.4 system-ui,sans-serif; border:1px solid #88809d; padding:.62rem; border-radius:.32rem; margin-top:.26rem; min-height:2.9rem }
-button,.button { display:inline-flex; justify-content:center; align-items:center; cursor:pointer; font:650 .9rem/1.4 system-ui,sans-serif; background:var(--purple); color:white; border:1px solid var(--purple); padding:.68rem 1rem; border-radius:.32rem; min-height:2.8rem }
+input,select { display:block; width:100%; min-width:0; max-width:100%; background:white; color:var(--ink); font:400 1rem/1.4 "DM Sans",Arial,sans-serif; border:1px solid #88809d; padding:.62rem; border-radius:.32rem; margin-top:.26rem; min-height:2.9rem }
+button,.button { display:inline-flex; justify-content:center; align-items:center; cursor:pointer; font:650 .9rem/1.4 "DM Sans",Arial,sans-serif; background:var(--purple); color:white; border:1px solid var(--purple); padding:.68rem 1rem; border-radius:.32rem; min-height:2.8rem }
 button:hover,.button:hover { background:var(--night); color:white }
 button:disabled { opacity:.55; cursor:not-allowed }
 .secondary { background:white; color:var(--purple) }
@@ -87,7 +92,7 @@ fieldset+fieldset { border-top-color:var(--berry) }
 fieldset label+label { padding-top:.55rem }
 legend { font-weight:bold; padding:0 .4rem }
 .note { padding:1rem; background:var(--tint); white-space:pre-line; line-height:1.8; border-left:4px solid var(--purple) }
-#raise-result { background:#fceaf1; border-color:var(--berry) }
+#raise-result { background:#fff2e4; border-color:var(--berry) }
 .table-wrap { overflow-x:auto; border:1px solid var(--rule); border-radius:.3rem }
 table { border-collapse:collapse; width:100%; font-size:.9rem; text-align:left }
 caption { text-align:left; padding:1rem }

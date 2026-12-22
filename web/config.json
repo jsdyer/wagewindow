@@ -15,5 +15,17 @@
     "13110",
     "63200",
     "64100"
-  ]
+  ],
+  "single_regions": [
+    "ER1110",
+    "ER6010",
+    "ER6110",
+    "ER6210"
+  ],
+  "shortcuts": {
+    "21232": "Software",
+    "31301": "Nursing",
+    "72200": "Electrical",
+    "63200": "Cooking"
+  }
 }

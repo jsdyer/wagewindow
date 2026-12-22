@@ -34,6 +34,39 @@ def main():
     assert 'Halifax' in page.locator('#comparison').inner_text()
     assert page.locator('link[rel=icon]').get_attribute('href')=='./slip.svg'
     assert page.locator('#comparison article').count()==2
+    # Search the full dictionary by keyboard, with no private input in the public link.
+    page.fill('#search','NOC 31301')
+    page.locator('#matches li').first.wait_for()
+    page.press('#search','ArrowDown')
+    page.press('#search','Enter')
+    page.locator('#wages tr').first.wait_for()
+    assert page.input_value('#occupation')=='31301' and page.is_hidden('#suggestions')
+    assert page.input_value('#search')==''
+    page.fill('#offer','47.25')
+    page.click('#show-marker')
+    assert page.locator('#comparison .track i').count()==page.locator('#comparison .track').count()
+    assert page.locator('#marker-toggle').get_attribute('aria-pressed')=='true'
+    assert '47.25' in page.inner_text('#schedule')
+    assert '47.25' not in page.get_attribute('#share-selection','href')
+    page.click('#nearby')
+    assert page.input_value('#order')=='near'
+    page.select_option('#area','province')
+    assert page.locator('#wages tr.place-row').count()==13
+    assert page.locator('#wages .mini-bar').count()>0
+    page.fill('#region-filter','Quebec')
+    assert page.locator('#wages tr.place-row').count()==1
+    page.click('[data-id="ER24"] .pick-a')
+    assert page.input_value('#region-a')=='ER24'
+    page.click('#copy-pay')
+    assert page.input_value('#new-pay')=='47.25'
+    page.wait_for_selector('#changes strong')
+    assert page.locator('#changes strong').count()==4
+    page.click('#reset-filter')
+    page.select_option('#region-a','ER1250')
+    page.click('#marker-toggle')
+    assert page.locator('#comparison .track i').count()==0
+    page.locator('#quick-jobs [data-noc="21232"]').click()
+    page.locator('#wages tr').first.wait_for()
     # An illustrated shortcut clears a conflicting search but keeps the selected places and private pay.
     start=page.input_value('#occupation')
     page.set_viewport_size({'width':320,'height':820})
