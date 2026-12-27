@@ -18,6 +18,8 @@ Compare nurse pay in Halifax and the Lower Mainland, then open Vacancy Window to
 
 ## Comparing a job offer
 
+For a federal offer, use the posted classification and effective date to find the right annual step in [Pay Grid](https://coolcode.ca/paygrid/). The calculator links to EC-05, EC-06 and AS-05. The nursing example links to NU-HOS-03 and the developer guides link to IT-02 and IT-04. A NOC cannot determine the level. Choose **Per year** and enter the amount manually. No pay or schedule travels with these links.
+
 Try [registered nurse wages in Halifax and the Lower Mainland](https://coolcode.ca/wagewindow/?noc=31301&region=ER1250&other=ER5920#wage-compare). Search by title, a few words in English or French, or a NOC code. Type without accents if needed. Use the arrow keys and Enter to choose a suggestion, or browse every match in the occupation selector.
 
 Choose **Check an offer** and enter gross pay and a work schedule. Hourly pay times paid hours per week times paid weeks gives an annual equivalent. A paid week is annual pay divided by paid weeks. A monthly average is annual pay divided by twelve. Taxes, overtime premiums, benefits and local living costs are outside the comparison.

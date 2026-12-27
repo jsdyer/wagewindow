@@ -101,6 +101,17 @@ class BuildTests(unittest.TestCase):
                     self.assertIn(f"${value:.2f}", html)
         self.assertEqual(len(titles), len(self.profiles))
 
+    def test_pay_grid_examples_match_the_offer_and_occupation(self):
+        build(self.root)
+        dist = self.root / "dist"
+        def pay_links(path):
+            return re.findall(r'<a href="https://coolcode\.ca/paygrid/([^"]*)">', path.read_text())
+        self.assertEqual(pay_links(dist / "index.html"), ["ec-05/", "ec-06/", "as-05/", ""])
+        self.assertEqual(pay_links(dist / "nurse-wages-halifax-lower-mainland.html"), ["nu-hos-03/"])
+        for noc, path in self.profiles.items():
+            expected = ["it-02/", "it-04/"] if noc in {"21232", "21234"} else []
+            self.assertEqual(pay_links(dist / path / "index.html"), expected)
+
     def test_occupation_guide_quality_and_refresh_guards(self):
         index_path = self.root / "web/data/index.json"
         index = json.loads(index_path.read_text())

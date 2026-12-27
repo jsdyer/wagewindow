@@ -63,9 +63,16 @@ def occupation_note(noc, index, wages, period, flags):
             if comparable(row, period) and not flags.get((other, region)):
                 entry += f' · {money(row[1])}/hour in {escape(index["regions"][region]["name"])}'
         links.append(f'<li>{entry}</li>')
+    federal = ""
+    if noc in ("21232", "21234"):
+        federal = ('<p>For a federal developer posting, use the level in the job ad to check '
+                   'annual pay by step in Pay Grid. Examples include '
+                   '<a href="https://coolcode.ca/paygrid/it-02/">IT-02 salaries</a> and '
+                   '<a href="https://coolcode.ca/paygrid/it-04/">IT-04 salaries</a>. '
+                   'A NOC code alone cannot identify the federal level.</p>')
     return (f'<p>In {place}, the median for NOC {noc} is {money(wages[noc][rid][1])} an hour. '
             'Job Bank lists similar roles separately. Choose a role to see its local and national figures.</p>'
-            f'<ul class="sources">{"".join(links)}</ul>')
+            f'<ul class="sources">{"".join(links)}</ul>{federal}')
 
 
 def profile_body(noc, index, wages, flags):

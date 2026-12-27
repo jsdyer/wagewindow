@@ -133,6 +133,17 @@ def build(root=ROOT):
         case_page = case_page.replace("<body ", '<body data-use-case="' + escape(case["slug"], quote=True) + '" ', 1)
         case_links = '<p class="case-description">' + escape(case["description"]) + '</p><p class="task-links"><a href="#old-pay">Compare my raise with inflation</a><a href="./">Open ' + escape(tool["title"]) + '</a></p>'
         case_page = re.sub(r'<p class="task-links" data-task-links>.*?</p>', lambda _: case_links, case_page, count=1)
+        case_page = case_page.replace("<!-- FEDERAL_PAY_EXAMPLE -->",
+            '<p class="hint">Considering a federal nursing job? Check the '
+            '<a href="https://coolcode.ca/paygrid/nu-hos-03/">NU-HOS-03 salary steps</a> in Pay Grid '
+            'if that level matches the posting. Check the agreement date and select “Per year” for an annual salary.</p>')
+        page = page.replace("<!-- FEDERAL_PAY_EXAMPLE -->",
+            '<p class="hint">Have a federal offer? Look up the salary steps for '
+            '<a href="https://coolcode.ca/paygrid/ec-05/">EC-05</a>, '
+            '<a href="https://coolcode.ca/paygrid/ec-06/">EC-06</a> or '
+            '<a href="https://coolcode.ca/paygrid/as-05/">AS-05</a> in '
+            '<a href="https://coolcode.ca/paygrid/">Pay Grid</a>. '
+            'Check the agreement date, then select “Per year” and enter the annual amount below.</p>')
         (stage / filename).write_text(add_search_metadata(case_page, case_tool, category="FinanceApplication"), encoding="utf-8")
         page = page.replace("<!-- OCCUPATION_LINKS -->", guide_links("./"))
         page = add_search_metadata(page, tool, category="FinanceApplication")
